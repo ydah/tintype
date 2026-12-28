@@ -1,0 +1,7 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "tintype"
+require "tintype/cli"
+
+exit Tintype::CLI.run(ARGV)
