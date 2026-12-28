@@ -1,0 +1,44 @@
+name: Nightly integration
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-integration
+  cancel-in-progress: false
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: '4.0'
+      - name: Build the reference examples from the checkout
+        run: ruby -Ilib site/build.rb _site
+      - run: gem build --strict tintype.gemspec --output "$RUNNER_TEMP/tintype.gem"
+      - name: Install only the gem built from this checkout
+        run: gem install --local --no-document "$RUNNER_TEMP/tintype.gem" # zizmor: ignore[adhoc-packages]
+      - name: Compare the installed Ruby API with the reference examples
+        run: ruby site/check.rb _site
+      - name: Compare the installed CLI with the reference examples
+        run: |
+          ruby <<'RUBY'
+          require_relative "test/support/language_fixtures"
+          LANGUAGE_FIXTURES.each do |lang, file|
+            %w[svg html].each do |format|
+              output = IO.popen(["tintype", "-l", lang.to_s, "-f", format, "test/fixtures/#{file}"], &:read)
+              expected = File.read("_site/examples/#{lang}-github_dark.#{format}")
+              abort "Unexpected #{format} output for #{file}" unless $?.success? && output == expected
+            end
+          end
+          RUBY

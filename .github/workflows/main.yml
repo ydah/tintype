@@ -2,35 +2,50 @@ name: Ruby
 
 on:
   push:
-    branches:
-      - main
-
+    branches: [main]
   pull_request:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
-    runs-on: ubuntu-latest
-    name: Ruby ${{ matrix.ruby }}
+    name: Ruby ${{ matrix.ruby }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest]
         ruby: ['3.3', '3.4', '4.0', '4.1']
-
+        include:
+          - os: macos-latest
+            ruby: '4.0'
+          - os: windows-2025
+            ruby: '4.0'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
-      - name: Run the default task
-        run: bundle exec rake
-      - uses: actions/checkout@v6
+      - run: bundle exec rake
+      - name: Read examples under the C locale
+        if: runner.os == 'Linux' && matrix.ruby == '4.0'
+        env:
+          LANG: C
+          LC_ALL: C
+        run: |
+          ruby -Ilib exe/tintype -l text test/fixtures/*.txt > /dev/null
+          ruby -Ilib exe/tintype test/fixtures/*.{c,console,cpp,ml,pl,py,rb,sh,y} > /dev/null
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: runner.os == 'Linux'
         with:
           repository: ruby/lrama
           ref: 0d6732bb02b5208d15b22d2933fd6f8bf4ca5653
@@ -38,6 +53,21 @@ jobs:
           persist-credentials: false
           sparse-checkout: sample
       - name: Compare lexers on sql.y
+        if: runner.os == 'Linux'
         run: LRAMA_DIR=tmp/lrama ruby -Ilib bench/lexer.rb
       - name: Measure CLI startup
+        if: runner.os == 'Linux'
         run: ruby -Ilib bench/cli.rb
+
+  package:
+    name: Strict gem build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: '4.0'
+      - run: gem build --strict tintype.gemspec
