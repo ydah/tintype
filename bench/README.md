@@ -11,6 +11,20 @@ The lexer benchmark rotates three jobs over 100 rounds on `sample/sql.y` (461 li
 
 The CLI benchmark alternates 25 fresh processes per command. It compares `ruby -e 1` with `ruby -Ilib exe/tintype test/fixtures/calc.y`, including reading stdout. It checks each exit status and compares the HTML with the Ruby API result. Both scripts print the minimum, median, and maximum. Targets use minima.
 
+## Linux results
+
+The [GitHub Actions run for b1c15fa](https://github.com/ydah/tintype/actions/runs/52233019010) used Ubuntu 26.04 on x86-64. Both ends of the supported Ruby range met all three targets. The hosted runners differ from the two-core container used for the design estimates.
+
+| Measurement | Target | [Ruby 3.3.14](https://github.com/ydah/tintype/actions/runs/52233019010/job/161524925984) | [Ruby 4.1.0](https://github.com/ydah/tintype/actions/runs/52233019010/job/161524925723) |
+| --- | ---: | ---: | ---: |
+| SVG | ≤ 6 ms | 3.416 ms | 3.651 ms |
+| Ordered lexer | | 10.443 ms | 9.310 ms |
+| Dispatch lexer | | 1.299 ms | 1.398 ms |
+| Lexer speedup | ≥ 4× | 8.04× | 6.66× |
+| Ruby startup | | 42.624 ms | 21.399 ms |
+| CLI | | 48.150 ms | 26.349 ms |
+| CLI overhead | ≤ 6 ms | +5.526 ms | +4.950 ms |
+
 ## Local results
 
 macOS 26.3, arm64 Mac16,8, 12 logical CPUs, Ruby 3.4.13. This host was under heavy load. The CLI's median difference was 2.35 ms, but the difference of minima exceeded the target.
