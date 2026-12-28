@@ -3,6 +3,7 @@
 require "test/unit"
 require "tintype"
 require "rexml/document"
+require_relative "support/language_fixtures"
 
 class BuiltinsTest < Test::Unit::TestCase
   def test_aliases
@@ -64,7 +65,8 @@ class BuiltinsTest < Test::Unit::TestCase
   end
 
   def test_html_preserves_source
-    { lrama: "calc.y", console: "example.console", text: "example.txt", c: "example.c", shell: "example.sh" }.each do |lang, file|
+    assert_equal Tintype::LANGUAGE_ALIASES.keys.sort, LANGUAGE_FIXTURES.keys.sort
+    LANGUAGE_FIXTURES.each do |lang, file|
       source = File.read(File.join(__dir__, "fixtures", file))
       source << "\n日本語のテスト\n"
       html = Tintype.html(source, lang:)

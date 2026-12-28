@@ -79,7 +79,7 @@ class CLITest < Test::Unit::TestCase
   end
 
   def test_check_builtins
-    names = %w[c lrama console text shell]
+    names = Tintype::LANGUAGE_ALIASES.keys.map(&:to_s)
     _, err, result = Open3.capture3(RbConfig.ruby, "-Ilib", "exe/tintype", "check", *names)
     assert_predicate result, :success?, err
     assert_empty err if RUBY_VERSION >= "4.1"
@@ -87,7 +87,7 @@ class CLITest < Test::Unit::TestCase
 
   def test_commands
     list = cli("list")
-    assert_include list, "lrama"
+    Tintype::LANGUAGE_ALIASES.each_key { |name| assert_include list, name.to_s }
     assert_include list, "catppuccin_mocha"
     assert_include cli("-h"), "--highlight"
     assert_equal Tintype::VERSION, cli("--version").strip

@@ -3,6 +3,7 @@
 require "test/unit"
 require "tintype"
 require_relative "support/naive_lexer"
+require_relative "support/language_fixtures"
 
 class LexerTest < Test::Unit::TestCase
   def test_fixed_anchors_words_and_lookbehind
@@ -32,7 +33,7 @@ class LexerTest < Test::Unit::TestCase
 
   def test_dispatch_matches_ordered_scan
     random = Random.new(20261228)
-    {lrama: "calc.y", c: "example.c", shell: "example.sh", console: "example.console", text: "example.txt"}.each do |name, file|
+    LANGUAGE_FIXTURES.each do |name, file|
       state = Tintype::LANGUAGES.fetch(name).root
       original = File.read(File.join(__dir__, "fixtures", file), encoding: "UTF-8")
       compare(original, state)
