@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     name: Ruby ${{ matrix.ruby }}
     strategy:
+      fail-fast: false
       matrix:
         ruby: ['3.3', '3.4', '4.0', '4.1']
 
@@ -29,3 +30,14 @@ jobs:
           bundler-cache: true
       - name: Run the default task
         run: bundle exec rake
+      - uses: actions/checkout@v6
+        with:
+          repository: ruby/lrama
+          ref: 0d6732bb02b5208d15b22d2933fd6f8bf4ca5653
+          path: tmp/lrama
+          persist-credentials: false
+          sparse-checkout: sample
+      - name: Compare lexers on sql.y
+        run: LRAMA_DIR=tmp/lrama ruby -Ilib bench/lexer.rb
+      - name: Measure CLI startup
+        run: ruby -Ilib bench/cli.rb
