@@ -50,7 +50,7 @@ module Tintype
 
     def config_dir
       base = ENV["XDG_CONFIG_HOME"]
-      base = File.expand_path("~/.config") unless base&.start_with?("/")
+      base = File.expand_path("~/.config") unless base && File.absolute_path?(base)
       File.join(base, "tintype", @directory)
     end
 
