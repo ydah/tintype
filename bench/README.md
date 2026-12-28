@@ -11,6 +11,17 @@ The lexer benchmark rotates three jobs over 100 rounds on `sample/sql.y` (461 li
 
 The CLI benchmark alternates 25 fresh processes per command. It compares `ruby -e 1` with `ruby -Ilib exe/tintype test/fixtures/calc.y`, including reading stdout. It checks each exit status and compares the HTML with the Ruby API result. Both scripts print the minimum, median, and maximum. Targets use minima.
 
+## Linux results
+
+[Run 52233733499 on 7c5d42f](https://github.com/ydah/tintype/actions/runs/52233733499) measured the compiler that reuses first-byte sets across states. All four jobs met the SVG and lexer targets. CLI overhead exceeded 6 ms in each job. Ruby startup alone varied between runs, so the measurements do not isolate the effect of the compiler change on CLI latency.
+
+| Ruby on Linux x86-64 | SVG (≤ 6 ms) | Lexer speedup (≥ 4×) | CLI overhead (≤ 6 ms) |
+| --- | ---: | ---: | ---: |
+| 3.3.14 | 5.407 ms | 8.07× | +6.252 ms |
+| 3.4.13 | 5.075 ms | 7.66× | +6.460 ms |
+| 4.0.10 | 4.817 ms | 6.40× | +6.998 ms |
+| 4.1.0 | 5.834 ms | 6.49× | +7.276 ms |
+
 ## Linux baseline
 
 The [GitHub Actions run for b1c15fa](https://github.com/ydah/tintype/actions/runs/52233019010) used Ubuntu 26.04 on x86-64. Ruby 3.3 and 4.1 met all three targets. Ruby 3.4 and 4.0 missed the CLI target. The hosted runners differ from the two-core container used for the design estimates.
@@ -34,8 +45,6 @@ The [GitHub Actions run for b1c15fa](https://github.com/ydah/tintype/actions/run
 | Ruby startup | | 35.387 ms | 32.183 ms |
 | CLI | | 42.595 ms | 38.715 ms |
 | CLI overhead | ≤ 6 ms | +7.208 ms | +6.533 ms |
-
-Since this run, the compiler reuses first-byte sets across states. See [CI runs on main](https://github.com/ydah/tintype/actions/workflows/main.yml?query=branch%3Amain) for measurements after this change.
 
 ## Local results
 
