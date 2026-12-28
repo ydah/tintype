@@ -28,9 +28,18 @@ Paste the contents of `session.html` into a page that accepts inline SVG. The wr
 | --- | --- | --- |
 | [lrama](samples/lrama.svg) | y, yacc, bison | Grammars with embedded C actions |
 | [c](samples/c.svg) | h | C source and headers |
+| [cpp](samples/cpp.svg) | cc, cxx, hpp, hh, hxx | C++ source and headers |
+| [ruby](samples/ruby.svg) | rb, rbw, rake, gemspec, ru | Ruby scripts and libraries |
+| [python](samples/python.svg) | py, pyw, pyi | Python source and type stubs |
+| [perl](samples/perl.svg) | pl, pm, t | Perl scripts, modules, and tests |
+| [ocaml](samples/ocaml.svg) | ml, mli | OCaml implementations and interfaces |
 | [shell](samples/shell.svg) | sh, bash, zsh | Scripts and commands |
 | [console](samples/console.svg) | | Commands starting with `$ `, `% `, `# `, or `> ` and their output |
 | [text](samples/text.svg) | | Plain text |
+
+Use `-l cpp` for C++ headers ending in `.h` and `-l ruby` for files such as `Gemfile`. In Ruby, pass `lang: :cpp` or `lang: :ruby`.
+
+Tintype uses lexical rules. Ruby and Python string interpolation keeps the string color. Ruby and Perl use the surrounding text to distinguish regular expressions from division.
 
 ## Add a language
 
