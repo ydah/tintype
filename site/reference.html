@@ -1,0 +1,85 @@
+<h1>Reference</h1>
+<p>Use the CLI to convert files or the Ruby API to render strings. Both use the same language rules and themes.</p>
+
+<h2 id="cli">Command line</h2>
+<pre><code>tintype [options] FILE...
+tintype check LANGUAGE|FILE.rb ...
+tintype list</code></pre>
+<p>Use <code>-</code> to read standard input. With multiple inputs, Tintype separates fragments on standard output with a blank line. For separate files, pass an output directory and choose the format explicitly.</p>
+<pre><code>tintype test/fixtures/*.y test/fixtures/*.c -f svg -o out/</code></pre>
+<table>
+  <thead><tr><th scope="col">Option</th><th scope="col">Effect</th></tr></thead>
+  <tbody>
+    <tr><td><code>-l</code>, <code>--lang NAME</code></td><td>Override the file extension. Standard input and extensionless files default to <code>text</code>.</td></tr>
+    <tr><td><code>-t</code>, <code>--theme NAME</code></td><td>Choose a theme. The default is <code>github_dark</code>.</td></tr>
+    <tr><td><code>-o</code>, <code>--output PATH</code></td><td>Write to a file or directory. The default is standard output.</td></tr>
+    <tr><td><code>-f</code>, <code>--format FORMAT</code></td><td>Choose <code>html</code> or <code>svg</code>. A single output file ending in <code>.svg</code> selects SVG. Otherwise the default is HTML.</td></tr>
+    <tr><td><code>-r</code>, <code>--require FILE</code></td><td>Load a trusted Ruby definition. Repeat for multiple files.</td></tr>
+    <tr><td><code>-n</code>, <code>--line-numbers</code></td><td>Show line numbers starting at 1.</td></tr>
+    <tr><td><code>--title TEXT</code></td><td>Display a title above the code.</td></tr>
+    <tr><td><code>--highlight LINES</code></td><td>Highlight line numbers and inclusive ranges, such as <code>2,4-6</code>.</td></tr>
+    <tr><td><code>--tab-width N</code></td><td>Set tab stops every N columns. The default is 8.</td></tr>
+    <tr><td><code>-h</code>, <code>--help</code></td><td>Show usage.</td></tr>
+    <tr><td><code>-v</code>, <code>--version</code></td><td>Print the installed version.</td></tr>
+  </tbody>
+</table>
+<p><code>list</code> prints language and theme names. <code>check</code> validates language definitions and warns if Ruby cannot guarantee linear matching time. Warnings vary by Ruby version. The exit status is 0 on success, 1 for conversion or definition errors, and 2 for invalid arguments.</p>
+
+<h2 id="api">Ruby API</h2>
+<pre><code>require "tintype"
+
+source = File.binread("test/fixtures/example.rb")
+svg = Tintype.svg(source, lang: :ruby, theme: :dracula)
+html = Tintype.html(source, lang: :ruby, title: "progress.rb",
+                    line_numbers: true, highlight: [2, 7..10])</code></pre>
+<p><code>Tintype.svg</code> returns a standalone SVG string. <code>Tintype.html</code> wraps it in a horizontally scrollable <code>&lt;div&gt;</code>. Both methods require <code>lang:</code> and accept the following keyword arguments.</p>
+<ul>
+  <li><code>theme:</code> accepts a name or the object returned by <code>Tintype.theme</code>. The default is <code>:github_dark</code>.</li>
+  <li><code>title:</code> defaults to <code>nil</code> and <code>line_numbers:</code> to <code>false</code>.</li>
+  <li><code>highlight:</code> accepts an array of line numbers and ranges. It defaults to <code>[]</code>.</li>
+  <li><code>tab_width:</code> accepts a positive integer and defaults to <code>8</code>.</li>
+</ul>
+<p>Tintype reads source as UTF-8, replaces invalid bytes, normalizes line endings, removes one trailing newline, strips ANSI sequences, and expands tabs. Unknown names raise <code>Tintype::UnknownLanguage</code> or <code>Tintype::UnknownTheme</code>.</p>
+
+<h2 id="language-dsl">Language definitions</h2>
+<p><code>Tintype.language :name, aliases: [:ext]</code> registers a language. Start with <code>state :root</code>. At each position, the first matching rule wins. Unmatched characters become <code>:text</code>. See the <a href="../docs/#languages">language guide</a> for a complete example.</p>
+<table>
+  <thead><tr><th scope="col">Rule</th><th scope="col">Effect</th></tr></thead>
+  <tbody>
+    <tr><td><code>match pattern, token</code></td><td>Consume a literal string or regular expression.</td></tr>
+    <tr><td><code>words pattern, keyword: %w[if end]</code></td><td>Look up the matched word in each token group. Unlisted words use <code>default: :text</code>.</td></tr>
+    <tr><td><code>line "#", :comment</code></td><td>Read from a literal prefix to the end of the line.</td></tr>
+    <tr><td><code>span open, close, token</code></td><td>Read between literal delimiters or through the end of input. Set <code>escape:</code> to escape a delimiter.</td></tr>
+    <tr><td><code>enter "{", :punctuation, :body</code></td><td>Consume the opening token and switch to another state.</td></tr>
+    <tr><td><code>leave "}", :punctuation</code></td><td>Consume the closing token and return to the previous state. <code>leave before: "\n"</code> returns without consuming the newline.</td></tr>
+    <tr><td><code>include :c</code></td><td>Insert another language’s rules and token declarations here. A second argument selects a state other than <code>:root</code>.</td></tr>
+  </tbody>
+</table>
+<p>Missing states, circular includes, and patterns that match the empty string raise <code>Tintype::DefinitionError</code>. Use <code>leave before:</code> for a rule that consumes no input.</p>
+
+<h3>Token names</h3>
+<p>Use a standard token or declare a new one inside the language block. For example, <code>token :action, like: :function</code> uses the function style unless the theme defines <code>:action</code>.</p>
+<ul>
+  <li><code>text</code>, <code>comment</code>, <code>string</code>, <code>escape</code>, <code>number</code></li>
+  <li><code>keyword</code>, <code>constant</code>, <code>type</code>, <code>function</code>, <code>variable</code>, <code>attribute</code>, <code>preprocessor</code></li>
+  <li><code>operator</code>, <code>punctuation</code>, <code>inserted</code>, <code>deleted</code>, <code>error</code>, <code>muted</code></li>
+</ul>
+
+<h2 id="theme-dsl">Theme definitions</h2>
+<p><code>Tintype.theme :name, extends: :github_dark</code> inherits settings and styles from a parent theme. Omit <code>extends:</code> to start with black text on white. <a href="../gallery/">Preview the built-in themes</a> or <a href="../docs/#themes">customize one</a>.</p>
+<ul>
+  <li><code>canvas</code> sets colors with <code>background:</code>, <code>foreground:</code>, <code>muted:</code>, <code>border:</code>, and <code>highlight:</code>.</li>
+  <li><code>frame</code> accepts <code>radius:</code>, <code>padding:</code>, and <code>chrome:</code>. The defaults are <code>8</code>, <code>16</code>, and <code>:none</code>. Choose <code>:dots</code> to draw three dots above the code.</li>
+  <li><code>font</code> accepts <code>family:</code>, <code>size:</code> (default 14), and <code>line_height:</code> (default 1.5 times the font size).</li>
+  <li><code>style :keyword, "#ff9e64"</code> sets a token color. Add <code>bold: true</code>, <code>italic: true</code>, or <code>underline: true</code> for emphasis.</li>
+</ul>
+
+<h2 id="plugins">Load plugins by name</h2>
+<p>Language and theme names start with a lowercase ASCII letter. The remaining characters can be lowercase ASCII letters, digits, or underscores. Tintype looks up a name in this order.</p>
+<ol>
+  <li>Definitions already registered in Ruby or loaded with <code>-r</code>.</li>
+  <li>Files under <code>~/.config/tintype/</code>. An absolute <code>XDG_CONFIG_HOME</code> changes this directory to <code>$XDG_CONFIG_HOME/tintype/</code>.</li>
+  <li>Files on Ruby’s load path, including built-ins and installed gems.</li>
+</ol>
+<p>For example, put <code>languages/tiny.rb</code> and <code>themes/ink.rb</code> in the config directory. Select them with <code>-l tiny -t ink</code>. To distribute them in a gem, use <code>lib/tintype/languages/tiny.rb</code> and <code>lib/tintype/themes/ink.rb</code>.</p>
+<p>Definitions run as Ruby code. Load only files you trust. Tintype treats the source you highlight as text.</p>

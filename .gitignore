@@ -2,6 +2,7 @@
 /.idea/
 /.vscode/
 /.yardoc
+/_site/
 /_yardoc/
 /coverage/
 /doc/

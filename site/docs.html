@@ -1,0 +1,56 @@
+<h1>Guides</h1>
+<p>Turn a Ruby file into an image for a README, embed a shell session in a post, or teach Tintype a new language.</p>
+
+<h2 id="install">Install Tintype</h2>
+<p>Use Ruby 3.3 or later and Git. Build the gem from the repository and install it locally.</p>
+<pre><code>git clone https://github.com/ydah/tintype.git
+cd tintype
+gem build tintype.gemspec --output tintype.gem
+gem install --local tintype.gem
+tintype --version</code></pre>
+<p>Run the following examples from the <code>tintype</code> directory. The gem has no runtime gem dependencies.</p>
+
+<h2 id="first-image">Make your first SVG</h2>
+<p>Start with the Ruby example in the repository. Tintype reads the language from <code>.rb</code> and the output format from <code>.svg</code>.</p>
+<pre><code>tintype test/fixtures/example.rb -o progress.svg</code></pre>
+<p>Open <code>progress.svg</code> in a browser. To draw attention to the method that counts completed tasks, change the theme, add line numbers, and highlight lines 7 through 10.</p>
+<pre><code>tintype test/fixtures/example.rb -t dracula -n \
+  --title progress.rb --highlight 7-10 -o summary.svg</code></pre>
+<p>Commit the SVG alongside your README and link to it in Markdown.</p>
+<pre><code>![Ruby method that counts completed tasks](summary.svg)</code></pre>
+<p><a href="../gallery/">Compare the built-in themes and languages</a> or browse the <a href="../reference/#cli">command-line options</a>.</p>
+
+<h2 id="embed">Embed a shell session</h2>
+<p>Use <code>console</code> for commands with prompts and output. For a script without prompts, choose <code>shell</code>.</p>
+<pre><code>printf '$ echo hello\nhello\n' | tintype -l console - &gt; session.html</code></pre>
+<p>Paste the contents of <code>session.html</code> into a page that accepts inline SVG. The fragment fits on one line and scrolls horizontally on narrow screens. If readers need to copy the commands, include a plain code block too. Some browsers omit line breaks when copying text from an SVG.</p>
+
+<h2 id="languages">Add a language</h2>
+<p>Save this definition as <code>tiny.rb</code>. The <code>:toy</code> alias associates the language with <code>.toy</code> files. Each rule identifies a token, and the theme supplies its color.</p>
+<pre><code>Tintype.language :tiny, aliases: [:toy] do
+  token :action, like: :function
+
+  state :root do
+    line "#", :comment
+    span '"', '"', :string, escape: "\\"
+    match(/\d+/, :number)
+    words(/[a-z]+/, keyword: %w[if end], action: %w[print])
+  end
+end</code></pre>
+<p>Check the definition, then load it with <code>-r</code>. Only load definitions you trust. Both commands execute the Ruby file.</p>
+<pre><code>printf 'print "hello" # greeting\n' &gt; hello.toy
+tintype check ./tiny.rb
+tintype -r ./tiny.rb hello.toy -o hello.svg</code></pre>
+<p>In <code>hello.svg</code>, the word <code>print</code> takes the function color. The next guide gives it a color of its own.</p>
+
+<h2 id="themes">Customize a theme</h2>
+<p>Save this as <code>ink.rb</code>. It inherits GitHub Dark and changes the frame, background, and two token styles.</p>
+<pre><code>Tintype.theme :ink, extends: :github_dark do
+  canvas background: "#101418", border: "#2a313a"
+  frame radius: 4, padding: 20
+  style :action, "#ff9e64", bold: true
+  style :comment, "#a1aec4", italic: true
+end</code></pre>
+<p>Load both files and select the new theme.</p>
+<pre><code>tintype -r ./tiny.rb -r ./ink.rb -t ink hello.toy -o ink.svg</code></pre>
+<p>Open <code>ink.svg</code> to see <code>print</code> in bold orange. To reuse these definitions across projects, <a href="../reference/#plugins">install them by name</a>.</p>
