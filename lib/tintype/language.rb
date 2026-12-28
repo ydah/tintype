@@ -103,6 +103,9 @@ module Tintype
         unless pattern.is_a?(Regexp)
           raise DefinitionError, "#{location}: supply a string or regexp"
         end
+        if pattern.fixed_encoding? && pattern.encoding != Encoding::UTF_8
+          raise DefinitionError, "#{location}: use a UTF-8 compatible pattern"
+        end
         if kind != :leave_before && pattern.match?("")
           raise DefinitionError, "#{location}: use a pattern that cannot match the empty string"
         end

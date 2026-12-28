@@ -26,6 +26,14 @@ class LanguageTest < Test::Unit::TestCase
     end
   end
 
+  def test_rejects_patterns_incompatible_with_utf8
+    assert_definition_error(__LINE__ + 2, /UTF-8/) do
+      Tintype.language :binary do
+        state(:root) { match(/[\x80-\xff]+/n, :string) }
+      end
+    end
+  end
+
   def test_include_cycle
     first = Tintype.language :first_cycle do
       state(:root) { include :second_cycle }
