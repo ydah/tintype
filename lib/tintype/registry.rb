@@ -66,6 +66,6 @@ module Tintype
 
   LANGUAGE_ALIASES = { c: %i[h], lrama: %i[bison yacc y], shell: %i[sh bash zsh], console: [], text: [] }.freeze
   LANGUAGES = Registry.new("languages", UnknownLanguage, LANGUAGE_ALIASES)
-  THEMES = Registry.new("themes", UnknownTheme,
-    %i[github_light github_dark one_dark dracula solarized_light solarized_dark catppuccin_mocha].to_h { |name| [name, []] })
+  THEME_NAMES = %i[github_light github_dark one_dark dracula solarized_light solarized_dark catppuccin_mocha].freeze
+  THEMES = Registry.new("themes", UnknownTheme, THEME_NAMES.to_h { |name| [name, []] })
 end
