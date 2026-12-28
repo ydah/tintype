@@ -2,6 +2,8 @@
 
 Turn code and shell sessions into syntax-highlighted SVGs. Paste a single line of HTML into a blog post, or save an SVG for a README.
 
+[Try the demo](https://ydah.github.io/tintype/) · [Guides](https://ydah.github.io/tintype/docs/) · [Reference](https://ydah.github.io/tintype/reference/) · [Examples](https://ydah.github.io/tintype/gallery/)
+
 ![A console session with commands, options, comments, and output](samples/console.svg)
 
 ## Installation
