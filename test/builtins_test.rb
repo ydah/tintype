@@ -35,6 +35,92 @@ class BuiltinsTest < Test::Unit::TestCase
     assert_equal %w[X NUM OTHER], tokens[:terminal]
   end
 
+  def test_ruby
+    tokens = tokenize(:ruby, <<~'CODE')
+      class Report
+        def ok?
+          @count / 2 > 1 && @@status == :ready && $name =~ /ok/i
+        end
+      end
+    CODE
+    assert_equal %w[class def end end], tokens[:keyword]
+    assert_equal ["Report"], tokens[:constant]
+    assert_equal ["ok?"], tokens[:function]
+    assert_equal %w[@count @@status $name], tokens[:variable]
+    assert_equal [":ready"], tokens[:symbol]
+    assert_equal ["/ok/i"], tokens[:string]
+    assert_include tokens[:operator], "/"
+  end
+
+  def test_python
+    tokens = tokenize(:python, <<~'CODE')
+      @cache
+      def label(n: int = 0):
+          """A label.
+          # still a string"""
+          return f"#{n}" if n else None  # empty
+    CODE
+    assert_equal ["@cache"], tokens[:attribute]
+    assert_equal ["label"], tokens[:function]
+    assert_equal ["int"], tokens[:type]
+    assert_equal %w[def return if else], tokens[:keyword]
+    assert_equal ["None"], tokens[:constant]
+    assert_equal ["# empty"], tokens[:comment]
+    assert_equal ["\"\"\"A label.\n    # still a string\"\"\"", 'f"#{n}"'], tokens[:string]
+    assert_equal ["@"], tokenize(:python, "left@right")[:operator]
+  end
+
+  def test_perl
+    tokens = tokenize(:perl, <<~'CODE')
+      sub clean {
+          my ($text) = @_;
+          my %counts;
+          $text =~ s/foo/bar/g;
+          return $text =~ /bar/i;
+      }
+    CODE
+    assert_equal %w[sub my my return], tokens[:keyword]
+    assert_equal ["clean"], tokens[:function]
+    assert_equal %w[$text @_ %counts $text $text], tokens[:variable]
+    assert_equal %w[s/foo/bar/g /bar/i], tokens[:string]
+    assert_equal ["%"], tokenize(:perl, "5%2")[:operator]
+  end
+
+  def test_cpp
+    tokens = tokenize(:cpp, <<~'CODE')
+      #include <vector>
+      template <typename T> class Box {};
+      constexpr auto ptr = nullptr;
+      int n = get<int>(0b10'01); // four bits
+      auto s = R"("quoted" // literal)";
+    CODE
+    assert_equal ["#include"], tokens[:preprocessor]
+    assert_equal %w[template typename class constexpr], tokens[:keyword]
+    assert_equal %w[auto int int auto], tokens[:type]
+    assert_equal ["nullptr"], tokens[:constant]
+    assert_equal ["get"], tokens[:function]
+    assert_equal ["0b10'01"], tokens[:number]
+    assert_equal ['R"("quoted" // literal)"'], tokens[:string]
+    assert_equal ["// four bits"], tokens[:comment]
+    assert_equal ["/* inline */"], tokenize(:cpp, "1+/* inline */2")[:comment]
+  end
+
+  def test_ocaml
+    tokens = tokenize(:ocaml, <<~'CODE')
+      (* outer (* inner *) "*)" *)
+      let rec head (xs : 'a list) =
+        match xs with [] -> None | x :: _ -> Some x
+      let c = 'a'
+    CODE
+    assert_equal '(* outer (* inner *) "*)" *)', tokens[:comment].join
+    assert_equal %w[let rec match with let], tokens[:keyword]
+    assert_equal ["head"], tokens[:function]
+    assert_equal %w['a list], tokens[:type]
+    assert_equal %w[None Some], tokens[:constant]
+    assert_equal ["'a'"], tokens[:string]
+    assert_equal %w[let open in], tokenize(:ocaml, "let open List in map f xs")[:keyword]
+  end
+
   def test_shell
     tokens = tokenize(:shell, <<~'CODE')
       VAR="abc def" env | grep -i "$VAR" \

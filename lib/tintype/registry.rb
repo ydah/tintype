@@ -64,7 +64,18 @@ module Tintype
     end
   end
 
-  LANGUAGE_ALIASES = { c: %i[h], lrama: %i[bison yacc y], shell: %i[sh bash zsh], console: [], text: [] }.freeze
+  LANGUAGE_ALIASES = {
+    c: %i[h],
+    console: [],
+    cpp: %i[cc cxx hpp hh hxx],
+    lrama: %i[bison yacc y],
+    ocaml: %i[ml mli],
+    perl: %i[pl pm t],
+    python: %i[py pyw pyi],
+    ruby: %i[rb rbw rake gemspec ru],
+    shell: %i[sh bash zsh],
+    text: []
+  }.freeze
   LANGUAGES = Registry.new("languages", UnknownLanguage, LANGUAGE_ALIASES)
   THEME_NAMES = %i[github_light github_dark one_dark dracula solarized_light solarized_dark catppuccin_mocha].freeze
   THEMES = Registry.new("themes", UnknownTheme, THEME_NAMES.to_h { |name| [name, []] })

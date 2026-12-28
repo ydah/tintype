@@ -4,6 +4,7 @@ require "test/unit"
 require "open3"
 require "tmpdir"
 require "tintype"
+require_relative "support/language_fixtures"
 
 class CLITest < Test::Unit::TestCase
   def cli(*args, input: "", status: 0, env: {})
@@ -37,6 +38,12 @@ class CLITest < Test::Unit::TestCase
     expected = Tintype.svg(src, lang: :text, line_numbers: true, title: "Sample", highlight: [2, 4..6], tab_width: 3)
     assert_equal expected, cli("--lang", "text", "--format", "svg", "-n", "--title", "Sample",
                                "--highlight", "2,4-6", "--tab-width", "3", "-", input: src)
+  end
+
+  def test_source_extensions
+    paths = LANGUAGE_FIXTURES.except(:text).transform_values { |file| "test/fixtures/#{file}" }
+    expected = paths.map { |lang, path| Tintype.html(File.binread(path), lang:) }
+    assert_equal expected.join("\n\n"), cli(*paths.values)
   end
 
   def test_multiple_inputs

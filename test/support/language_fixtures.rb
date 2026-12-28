@@ -5,5 +5,10 @@ LANGUAGE_FIXTURES = {
   c: "example.c",
   shell: "example.sh",
   console: "example.console",
-  text: "example.txt"
+  text: "example.txt",
+  ruby: "example.rb",
+  python: "example.py",
+  perl: "example.pl",
+  cpp: "example.cpp",
+  ocaml: "example.ml"
 }.freeze

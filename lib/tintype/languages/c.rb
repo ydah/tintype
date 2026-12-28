@@ -15,7 +15,7 @@ Tintype.language :c, aliases: %i[h] do
                   inline return sizeof static struct switch typedef union volatile while],
       type: %w[bool char double float int long short signed size_t unsigned void],
       constant: %w[NULL true false])
-    match(/[-+*\/%=!<>&|^~?]+/, :operator)
+    match(/[-+*%=!<>&|^~?]+|\/=?/, :operator)
     match(/[{}()\[\];,.:]/, :punctuation)
   end
 end
