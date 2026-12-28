@@ -1,0 +1,5 @@
+((Keep this as plain text)) [:contents] id:hatenablog
+http://example.com:title [^1] [link](url) *bold* _italic_ `code`
+    Four leading spaces   and three between phrases
+Ruby and GitHub should not turn into links.
+# Check footnotes and links

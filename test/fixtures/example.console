@@ -1,0 +1,8 @@
+$ bundle exec lrama -d calc.y -o calc.c \
+    && gcc -Wall calc.c -o calc
+$ RUBYOPT=-W2 ruby -Ilib test/lexer_test.rb 2>/dev/null
+Finished in 0.012 seconds.
+$ echo "1 + 2 * 3" | ./calc
+=> 7
+$ git log --oneline -n 2 # Show the last two commits
+d9e1651 Release 1.1.0
