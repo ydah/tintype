@@ -3,7 +3,7 @@ name: Ruby
 on:
   push:
     branches:
-      - master
+      - main
 
   pull_request:
 
@@ -16,8 +16,7 @@ jobs:
     name: Ruby ${{ matrix.ruby }}
     strategy:
       matrix:
-        ruby:
-          - '4.0'
+        ruby: ['3.3', '3.4', '4.0', '4.1']
 
     steps:
       - uses: actions/checkout@v6
