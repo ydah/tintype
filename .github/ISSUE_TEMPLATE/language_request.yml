@@ -1,0 +1,20 @@
+name: Language request
+description: Request syntax highlighting for another language.
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language name and file extensions
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: Link to the language specification or syntax guide
+  - type: textarea
+    id: example
+    attributes:
+      label: Example code
+      description: Include a short sample and explain which parts Tintype should highlight.
+    validations:
+      required: true

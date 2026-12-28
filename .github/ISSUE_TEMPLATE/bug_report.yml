@@ -1,0 +1,32 @@
+name: Bug report
+description: Report a problem with highlighting, output, or the CLI.
+body:
+  - type: textarea
+    id: input
+    attributes:
+      label: Minimal input
+      description: Include the smallest source file or shell session that reproduces the problem. Remove any private data.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Command or Ruby code
+      description: Include the language, theme, and any custom definitions you used.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Actual and expected results
+      description: Describe the difference. Include any error messages or a screenshot of the rendered output.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Ruby and Tintype versions
+      description: Run ruby -v and tintype --version.
+      placeholder: Ruby 4.0.0, Tintype 0.1.0
+    validations:
+      required: true

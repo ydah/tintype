@@ -1,0 +1,16 @@
+name: Theme request
+description: Suggest a built-in color theme.
+body:
+  - type: input
+    id: theme
+    attributes:
+      label: Theme name and variant
+    validations:
+      required: true
+  - type: textarea
+    id: palette
+    attributes:
+      label: Palette or reference
+      description: Share the colors or a link to the original theme. Include its license if available.
+    validations:
+      required: true
