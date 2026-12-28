@@ -6,10 +6,11 @@ Tintype.language :shell, aliases: %i[sh bash zsh] do
 
   state :root do
     match(/#[^\n]*/, :comment)
-    match(/[A-Za-z_]\w*(?==)/, :variable)
     span '"', '"', :string, escape: "\\"
     span "'", "'", :string
     match(/(?<==)[^\s"'|&;<>]+/, :string)
+    match(/[A-Za-z_]\w*(?==)/, :variable)
+    match(/\\\n/, :operator)
     match(/\$\w+|\$\{[^}\n]*\}/, :variable)
     match(/[|&;<>()]+/, :operator)
     enter(/[^\s|&;<>()$="'#]+/, :command, :arguments)

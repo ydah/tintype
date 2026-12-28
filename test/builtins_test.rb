@@ -55,6 +55,14 @@ class BuiltinsTest < Test::Unit::TestCase
     assert_equal %w[ls echo], tokenize(:console, "$ ls\nplain\n% echo")[:command]
   end
 
+  def test_console_continuation_after_a_pipe
+    tokens = tokenize(:console, "$ A=VAR=B echo abc | \\\n  grep abc\nabc")
+    assert_equal %w[echo grep], tokens[:command]
+    assert_equal ["A"], tokens[:variable]
+    assert_equal ["VAR=B"], tokens[:string]
+    assert_equal ["abc"], tokens[:output]
+  end
+
   def test_html_preserves_source
     { lrama: "calc.y", console: "example.console", text: "example.txt", c: "example.c", shell: "example.sh" }.each do |lang, file|
       source = File.read(File.join(__dir__, "fixtures", file))
