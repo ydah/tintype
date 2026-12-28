@@ -15,6 +15,9 @@ jobs = {
 }
 expected = jobs.transform_values(&:call)
 abort "Incomplete scan" unless expected[:dispatch].last == source.bytesize
+unless NaiveLexer.coalesce_text(expected[:ordered]) == NaiveLexer.coalesce_text(expected[:dispatch])
+  abort "Lexer output differs"
+end
 abort "Invalid output" unless expected[:svg].start_with?("<svg") && expected[:svg].end_with?("</svg>")
 samples = jobs.transform_values { [] }
 100.times do |i|

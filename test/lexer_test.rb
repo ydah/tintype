@@ -52,18 +52,6 @@ class LexerTest < Test::Unit::TestCase
   def compare(source, state)
     actual = Tintype::Lexer.tokenize(source, state)
     assert_equal source.bytesize, actual.last || 0
-    assert_equal coalesce_text(NaiveLexer.tokenize(source, state)), coalesce_text(actual), source
-  end
-
-  def coalesce_text(tokens)
-    result = []
-    tokens.each_slice(2) do |kind, offset|
-      if kind == :text && result[-2] == :text
-        result[-1] = offset
-      else
-        result << kind << offset
-      end
-    end
-    result
+    assert_equal NaiveLexer.coalesce_text(NaiveLexer.tokenize(source, state)), NaiveLexer.coalesce_text(actual), source
   end
 end

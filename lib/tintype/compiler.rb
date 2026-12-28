@@ -7,6 +7,7 @@ module Tintype
 
     def initialize(language)
       @compiled = {}
+      @first_bytes = Hash.new { |cache, pattern| cache[pattern] = FirstBytes.for(pattern) }
       @declarations = language.declarations.dup
       @states = language.definitions.keys.to_h { |name| [name, compile(language, name)] }
       @tokens = @declarations.transform_values(&:first)
@@ -33,7 +34,7 @@ module Tintype
       state = @compiled[key] = State.new([], Array.new(256))
       expand(state, language, name, [key])
       state.rules.each do |rule|
-        FirstBytes.for(rule.pattern).each do |byte|
+        @first_bytes[rule.pattern].each do |byte|
           (state.dispatch[byte] ||= []) << rule
         end
       end

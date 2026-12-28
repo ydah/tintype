@@ -33,4 +33,16 @@ module NaiveLexer
     end
     tokens
   end
+
+  def self.coalesce_text(tokens)
+    result = []
+    tokens.each_slice(2) do |kind, offset|
+      if kind == :text && result[-2] == :text
+        result[-1] = offset
+      else
+        result << kind << offset
+      end
+    end
+    result
+  end
 end

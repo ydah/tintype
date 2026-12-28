@@ -30,7 +30,7 @@ module Tintype
       loop do
         optional = true
         until @scanner.eos? || @scanner.check(/[|)]/)
-          first, empty = atom
+          first, empty = atom(optional)
           bytes.concat(first) if optional
           quantifier = @scanner.scan(QUANTIFIER)
           optional &&= empty || quantifier&.match?(OPTIONAL)
@@ -43,7 +43,7 @@ module Tintype
 
     private
 
-    def atom
+    def atom(leading)
       if @scanner.skip(/(?:\^|\$|\\[Abz])/)
         ASSERTION
       elsif (group = @scanner.scan(/\((?:\?(?:<?[!=]|:)|(?!\?))/))
@@ -52,6 +52,8 @@ module Tintype
         group.end_with?("=", "!") ? ASSERTION : nested
       elsif (set = @scanner.scan(/\[(?!\^\])(?:\\.|[^\[\]\\])+\]|\\[dwshnt]/m))
         throw :unsupported, ALL if set.include?("&&") || set.match?(/\\(?![dwshnt])[a-zA-Z0-9]/)
+        return [[], false] unless leading
+
         pattern = Regexp.new(set)
         bytes = ASCII.select { |char| pattern.match?(char) }.map!(&:ord)
         bytes.concat(HIGH) if set.start_with?("[^") || set.include?("\\w") || !set.ascii_only?

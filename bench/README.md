@@ -7,13 +7,13 @@ LRAMA_DIR=../lrama ruby -Ilib bench/lexer.rb
 ruby -Ilib bench/cli.rb
 ```
 
-The lexer benchmark rotates three jobs over 100 rounds on `sample/sql.y` (461 lines, 10,901 bytes). Each lexer scans the same normalized input and compiled rules. The SVG job starts with the original bytes and includes normalization, lexing, and rendering. One warmup per job loads definitions and supplies the expected output. CI requires the ordered scan to take at least four times as long as the dispatch scan.
+The lexer benchmark rotates three jobs over 100 rounds on `sample/sql.y` (461 lines, 10,901 bytes). Each lexer scans the same normalized input and compiled rules. The SVG job starts with the original bytes and includes normalization, lexing, and rendering. One warmup per job loads definitions and supplies the expected output. The benchmark compares both token streams before timing, merging adjacent plain text. CI requires the ordered scan to take at least four times as long as the dispatch scan.
 
 The CLI benchmark alternates 25 fresh processes per command. It compares `ruby -e 1` with `ruby -Ilib exe/tintype test/fixtures/calc.y`, including reading stdout. It checks each exit status and compares the HTML with the Ruby API result. Both scripts print the minimum, median, and maximum. Targets use minima.
 
-## Linux results
+## Linux baseline
 
-The [GitHub Actions run for b1c15fa](https://github.com/ydah/tintype/actions/runs/52233019010) used Ubuntu 26.04 on x86-64. Both ends of the supported Ruby range met all three targets. The hosted runners differ from the two-core container used for the design estimates.
+The [GitHub Actions run for b1c15fa](https://github.com/ydah/tintype/actions/runs/52233019010) used Ubuntu 26.04 on x86-64. Ruby 3.3 and 4.1 met all three targets. Ruby 3.4 and 4.0 missed the CLI target. The hosted runners differ from the two-core container used for the design estimates.
 
 | Measurement | Target | [Ruby 3.3.14](https://github.com/ydah/tintype/actions/runs/52233019010/job/161524925984) | [Ruby 4.1.0](https://github.com/ydah/tintype/actions/runs/52233019010/job/161524925723) |
 | --- | ---: | ---: | ---: |
@@ -25,16 +25,28 @@ The [GitHub Actions run for b1c15fa](https://github.com/ydah/tintype/actions/run
 | CLI | | 48.150 ms | 26.349 ms |
 | CLI overhead | ≤ 6 ms | +5.526 ms | +4.950 ms |
 
+| Measurement | Target | [Ruby 3.4.13](https://github.com/ydah/tintype/actions/runs/52233019010/job/161524926104) | [Ruby 4.0.10](https://github.com/ydah/tintype/actions/runs/52233019010/job/161524926035) |
+| --- | ---: | ---: | ---: |
+| SVG | ≤ 6 ms | 4.101 ms | 3.982 ms |
+| Ordered lexer | | 11.529 ms | 10.651 ms |
+| Dispatch lexer | | 1.459 ms | 1.510 ms |
+| Lexer speedup | ≥ 4× | 7.90× | 7.05× |
+| Ruby startup | | 35.387 ms | 32.183 ms |
+| CLI | | 42.595 ms | 38.715 ms |
+| CLI overhead | ≤ 6 ms | +7.208 ms | +6.533 ms |
+
+Since this run, the compiler reuses first-byte sets across states. See [CI runs on main](https://github.com/ydah/tintype/actions/workflows/main.yml?query=branch%3Amain) for measurements after this change.
+
 ## Local results
 
-macOS 26.3, arm64 Mac16,8, 12 logical CPUs, Ruby 3.4.13. This host was under heavy load. The CLI's median difference was 2.35 ms, but the difference of minima exceeded the target.
+macOS 26.3, arm64 Mac16,8, 12 logical CPUs, Ruby 3.4.13. This host was under heavy load. CLI overhead exceeded the target both before (+10.384 ms) and after the compiler change. The table shows the later run.
 
 | Measurement | Target | Result | Median | Maximum |
 | --- | ---: | ---: | ---: | ---: |
-| SVG | ≤ 6 ms | 3.558 ms | 4.391 ms | 67.282 ms |
-| Ordered lexer | | 10.169 ms | 26.009 ms | 144.661 ms |
-| Dispatch lexer | | 1.401 ms | 1.596 ms | 57.529 ms |
-| Lexer speedup | ≥ 4× | 7.26× | | |
-| Ruby startup | | 53.833 ms | 84.641 ms | 191.732 ms |
-| CLI | | 64.217 ms | 86.993 ms | 138.209 ms |
-| CLI overhead | ≤ 6 ms | +10.384 ms | | |
+| SVG | ≤ 6 ms | 3.438 ms | 4.883 ms | 51.788 ms |
+| Ordered lexer | | 10.019 ms | 14.834 ms | 69.455 ms |
+| Dispatch lexer | | 1.402 ms | 1.746 ms | 22.333 ms |
+| Lexer speedup | ≥ 4× | 7.15× | | |
+| Ruby startup | | 45.430 ms | 60.592 ms | 83.409 ms |
+| CLI | | 56.775 ms | 72.183 ms | 85.955 ms |
+| CLI overhead | ≤ 6 ms | +11.345 ms | | |
